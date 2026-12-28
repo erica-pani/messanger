@@ -36,7 +36,7 @@ public class ChatMessage {
   private String time;
   private String color;
 
-  @ManyToOne()
+  @ManyToOne
   @JoinColumn(name = "sender_id")
   @OnDelete(action = OnDeleteAction.SET_NULL)
   private User sender;

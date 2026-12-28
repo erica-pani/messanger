@@ -12,12 +12,12 @@ public interface GroupRepository extends JpaRepository<Group, Long> {
 
   @Query(
       """
-      SELECT CASE WHEN COUNT(g) > 0 THEN true ELSE false END FROM Group g
-      JOIN g.users u1
-      JOIN g.users u2
-      WHERE g.isPrivate = true
-      AND((u1 = :user1 AND u2 = :user2) OR (u1 = :user2 AND u2 = :user1))
-      AND SIZE(g.users) = 2
-    """)
+        SELECT CASE WHEN COUNT(g) > 0 THEN true ELSE false END FROM Group g
+        JOIN g.users u1
+        JOIN g.users u2
+        WHERE g.isPrivate = true
+        AND((u1 = :user1 AND u2 = :user2) OR (u1 = :user2 AND u2 = :user1))
+        AND SIZE(g.users) = 2
+      """)
   boolean existsAsPrivateChat(@Param("user1") User user1, @Param("user2") User user2);
 }
