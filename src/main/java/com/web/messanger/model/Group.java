@@ -37,7 +37,7 @@ public class Group {
   private List<ChatMessage> messages;
 
   @JsonIgnore
-  @ManyToMany()
+  @ManyToMany
   @JoinTable(
       name = "group_users",
       joinColumns = @JoinColumn(name = "group_id"),

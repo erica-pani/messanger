@@ -9,11 +9,11 @@ public interface FriendshipRequestRepository extends JpaRepository<FriendshipReq
 
   @Query(
       """
-        SELECT COUNT(fr) > 0
-        FROM FriendshipRequest fr
-        WHERE (fr.sender.id = :sender AND fr.receiver.id = :receiver)
-        OR (fr.sender.id = :receiver AND fr.receiver.id = :sender)
-    """)
+          SELECT COUNT(fr) > 0
+          FROM FriendshipRequest fr
+          WHERE (fr.sender.id = :sender AND fr.receiver.id = :receiver)
+          OR (fr.sender.id = :receiver AND fr.receiver.id = :sender)
+      """)
   boolean existsBetweenUsers(Long sender, Long receiver);
 
   List<FriendshipRequest> findAllByReceiverId(Long user);

@@ -2,7 +2,7 @@ plugins {
 	id 'java'
 	id 'org.springframework.boot' version '4.0.4'
 	id 'io.spring.dependency-management' version '1.1.7'
-	id 'com.diffplug.spotless' version '6.25.0'
+	id 'com.diffplug.spotless' version '8.12.0'
 }
 
 group = 'com.messanger'
@@ -29,7 +29,10 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 	implementation 'org.springframework.boot:spring-boot-starter-validation'
 	implementation 'org.mapstruct:mapstruct:1.6.3'
+	implementation 'io.jsonwebtoken:jjwt-api:0.11.5'
 	runtimeOnly 'org.postgresql:postgresql'
+	runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.11.5'
+	runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.11.5'
 	compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
 	testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
@@ -40,17 +43,22 @@ dependencies {
 	annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
 }
 
+spotless {
+    java {
+        target 'src/**/*.java'
+
+        googleJavaFormat()
+        removeUnusedImports()
+        trimTrailingWhitespace()
+        endWithNewline()
+    }
+}
+
+tasks.named('compileJava') {
+	dependsOn tasks.named('spotlessApply')
+}
+
 tasks.named('test') {
 	useJUnitPlatform()
 }
 
-tasks.named('compileJava') {
-	dependsOn 'spotlessApply'
-}
-
-spotless {
-	java {
-		googleJavaFormat()
-		target 'src/**/*.java'
-	}
-}
