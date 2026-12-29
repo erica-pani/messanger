@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@Transactional(readOnly = true)
 public class GroupService {
 
   private final GroupRepository groupRepository;
@@ -69,6 +70,7 @@ public class GroupService {
     return messages;
   }
 
+  @Transactional
   public Group createNewGroup(GroupDTO groupdto) {
     Set<User> members = new HashSet<>();
 
@@ -88,6 +90,7 @@ public class GroupService {
     return groupRepository.save(group);
   }
 
+  @Transactional
   public Group addGroupMember(Long id, String groupName, Long userId) {
     Group group =
         groupRepository
@@ -104,6 +107,7 @@ public class GroupService {
     return groupRepository.save(group);
   }
 
+  @Transactional
   public Group removeGroupMember(Long id, String groupName, Long userId) {
     Group group =
         groupRepository
@@ -120,6 +124,7 @@ public class GroupService {
     return groupRepository.save(group);
   }
 
+  @Transactional
   public Group deleteGroup(Long id, String groupName) {
     Group group =
         groupRepository
@@ -134,7 +139,6 @@ public class GroupService {
     return group;
   }
 
-  @Transactional(readOnly = true)
   public boolean isUserinGroup(String username, Long groupId) {
     Group group =
         groupRepository.findById(groupId).orElseThrow(() -> new EntityNotFoundException());
@@ -142,6 +146,7 @@ public class GroupService {
     return group.getUsers().stream().anyMatch(user -> user.getUsername().equals(username));
   }
 
+  @Transactional
   public Group createPrivateChat(Long userId1, Long userId2) {
     User user1 = userRepository.findById(userId1).orElseThrow(() -> new EntityNotFoundException());
 

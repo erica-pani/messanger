@@ -33,23 +33,24 @@ public class SecurityConfig {
 
     return http.cors(Customizer.withDefaults())
         .csrf(customizer -> customizer.disable())
-        .authorizeHttpRequests(request ->
-            request
-                .requestMatchers(
-                    "/login",
-                    "/ws/**",
-                    "/login/check",
-                    "/register",
-                    "/user/register",
-                    "/js/**",
-                    "/css/**",
-                    "/images/**",
-                    "/favicon.ico",
-                    "/manifest.json",
-                    "/service-worker.js")
-                .permitAll()
-                .anyRequest()
-                .authenticated())
+        .authorizeHttpRequests(
+            request ->
+                request
+                    .requestMatchers(
+                        "/login",
+                        "/ws/**",
+                        "/login/check",
+                        "/register",
+                        "/user/register",
+                        "/js/**",
+                        "/css/**",
+                        "/images/**",
+                        "/favicon.ico",
+                        "/manifest.json",
+                        "/service-worker.js")
+                    .permitAll()
+                    .anyRequest()
+                    .authenticated())
         .httpBasic(Customizer.withDefaults())
         /* .formLogin(
             form ->
