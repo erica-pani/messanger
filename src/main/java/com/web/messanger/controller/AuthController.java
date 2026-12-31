@@ -17,6 +17,8 @@ public class AuthController {
 
   public record LoginRequest(String username, String password) {}
 
+  public record LoginResponse(String token) {}
+
   private final AuthenticationManager authenticationManager;
   private final CustomUserDetailsService userDetailsService;
   private final JWTService jwtService;
@@ -29,6 +31,7 @@ public class AuthController {
 
     UserDetails userDetails = userDetailsService.loadUserByUsername(loginRequest.username());
 
-    return ResponseEntity.ok(jwtService.generateToken(userDetails.getUsername()));
+    return ResponseEntity.ok(
+        new LoginResponse(jwtService.generateToken(userDetails.getUsername())));
   }
 }
