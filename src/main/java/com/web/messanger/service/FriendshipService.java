@@ -10,8 +10,10 @@ import com.web.messanger.repos.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import java.util.List;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@Transactional(readOnly = true)
 public class FriendshipService {
 
   private final UserRepository userRepository;
@@ -72,23 +74,27 @@ public class FriendshipService {
     return friendshipRequestRepository.save(request);
   }
 
-  public String replyToFriendshipRequest(Long id, Boolean reply) {
+  @Transactional
+  public String replyToFriendshipRequest(Long requestId, Boolean reply) {
+    if (reply == null) {
+      throw new IllegalArgumentException("Reply must not be null");
+    }
 
     FriendshipRequest request =
         friendshipRequestRepository
-            .findById(id)
+            .findById(requestId)
             .orElseThrow(() -> new EntityNotFoundException("Request not found"));
 
     if (request.getRequestStatus() != RequestStatus.PENDING) {
       throw new IllegalStateException("This request is already processed");
     }
 
-    User sender = request.getSender();
-    User receiver = request.getReceiver();
-
-    if (reply) {
+    if (Boolean.TRUE.equals(reply)) {
       request.setRequestStatus(RequestStatus.ACCEPTED);
       friendshipRequestRepository.save(request);
+
+      User sender = request.getSender();
+      User receiver = request.getReceiver();
 
       boolean exists =
           friendshipRepository.existsByUser1AndUser2(sender, receiver)
@@ -96,16 +102,13 @@ public class FriendshipService {
 
       if (!exists) {
         Friendship friendship = Friendship.builder().user1(sender).user2(receiver).build();
-
         friendshipRepository.save(friendship);
       }
-
       return "Friendship request accepted";
     }
 
     request.setRequestStatus(RequestStatus.DECLINED);
     friendshipRequestRepository.save(request);
-
     return "Friendship request declined";
   }
 }
