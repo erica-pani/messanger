@@ -20,6 +20,6 @@ public class Gjts {
       String[] keyValue = entry.split("=");
       claims.put(keyValue[0], keyValue[1]);
     }
-    return claims;
+    return Map.copyOf(claims);
   }
 }
