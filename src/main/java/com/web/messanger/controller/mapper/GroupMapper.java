@@ -23,13 +23,13 @@ public interface GroupMapper {
   MessageResponseDTO toMessageResponseDTO(ChatMessage message);
 
   @Named("verarbeiteGesamtenRecord")
-  default ChatMessage verarbeiteGesamtenRecord(Group group) {
+  default MessageResponseDTO verarbeiteGesamtenRecord(Group group) {
     if (group.getMessages() == null || group.getMessages().isEmpty()) {
       return null;
     }
     List<ChatMessage> list = new ArrayList<>(group.getMessages());
     list.sort(Comparator.comparingLong(ChatMessage::getId).reversed());
-    return list.get(0);
+    return toMessageResponseDTO(list.get(0));
   }
 
   @Named("isPresent")
