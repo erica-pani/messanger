@@ -22,12 +22,13 @@ import org.hibernate.annotations.OnDeleteAction;
 @Entity
 public class ChatMessage {
 
-  public enum MessageType {
+  /* public enum MessageType {
     CHAT,
     JOIN,
     KICK,
     LEAVE
   }
+  */
 
   @Id
   @GeneratedValue(strategy = GenerationType.SEQUENCE)

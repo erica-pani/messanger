@@ -61,9 +61,13 @@ public class GroupService {
     List<ChatMessage> messages = group.getMessages();
     List<MessageResponseDTO> messageResponseDTOs = new ArrayList<>();
 
+    System.out.println("Messages: " + messages.size());
+
     for (ChatMessage message : messages) {
       messageResponseDTOs.add(groupMapper.toMessageResponseDTO(message));
     }
+
+    System.out.println("MessageResponseDTOs: " + messageResponseDTOs.size());
 
     return messageResponseDTOs;
   }
