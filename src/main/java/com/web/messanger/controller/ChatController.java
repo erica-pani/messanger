@@ -53,7 +53,7 @@ public class ChatController {
       throw new UsernameNotFoundException("User not found");
     }
 
-    message.setTime(LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")));
+    message.setTime(LocalTime.now().format(DateTimeFormatter.ofPattern("yyyy:MM:dd HH:mm")));
 
     ChatMessage savedMessage = messageRepository.save(message);
 
@@ -66,7 +66,7 @@ public class ChatController {
   @MessageMapping("/chat.addUser")
   public ChatMessage addUser(@Payload ChatMessage message, SimpMessageHeaderAccessor accessor) {
 
-    message.setTime(LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")));
+    message.setTime(LocalTime.now().format(DateTimeFormatter.ofPattern("yyyy:MM:dd HH:mm")));
     accessor.getSessionAttributes().put("username", message.getSenderName());
 
     messageTemplate.convertAndSend("/topic/public/" + message.getGroup().getId(), message);
