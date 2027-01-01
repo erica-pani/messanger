@@ -6,6 +6,7 @@ import com.web.messanger.model.Group;
 import com.web.messanger.model.User;
 import com.web.messanger.model.dtos.GroupDTO;
 import com.web.messanger.model.dtos.GroupResponseDTO;
+import com.web.messanger.model.dtos.MessageResponseDTO;
 import com.web.messanger.repos.GroupRepository;
 import com.web.messanger.repos.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -51,23 +52,20 @@ public class GroupService {
     return groups;
   }
 
-  public List<ChatMessage> loadGroupChat(Long groupId) {
+  public List<MessageResponseDTO> loadGroupChat(Long groupId) {
     Group group =
         groupRepository
             .findById(groupId)
             .orElseThrow(() -> new EntityNotFoundException("Group not found"));
 
     List<ChatMessage> messages = group.getMessages();
+    List<MessageResponseDTO> messageResponseDTOs = new ArrayList<>();
 
     for (ChatMessage message : messages) {
-      if (message.getSender() == null) {
-        message.setSenderName("Unbekannt");
-      } else {
-        message.setSenderName(message.getSender().getUsername());
-      }
+      messageResponseDTOs.add(groupMapper.toMessageResponseDTO(message));
     }
 
-    return messages;
+    return messageResponseDTOs;
   }
 
   @Transactional
