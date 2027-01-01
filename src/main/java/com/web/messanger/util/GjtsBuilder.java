@@ -13,7 +13,7 @@ public class GjtsBuilder {
     return this;
   }
 
-  public GjtsBuilder subject(String subject) {
+  public GjtsBuilder subject(Long subject) {
     this.claims.put("sub", subject);
     return this;
   }

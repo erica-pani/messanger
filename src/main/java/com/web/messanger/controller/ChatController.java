@@ -3,6 +3,7 @@ package com.web.messanger.controller;
 import com.web.messanger.model.ChatMessage;
 import com.web.messanger.model.Group;
 import com.web.messanger.model.User;
+import com.web.messanger.model.dtos.MessageRequestDTO;
 import com.web.messanger.repos.GroupRepository;
 import com.web.messanger.repos.MessageRepository;
 import com.web.messanger.repos.UserRepository;
@@ -39,23 +40,25 @@ public class ChatController {
   }
 
   @MessageMapping("/chat.sendMessage")
-  public ChatMessage sendMessage(@Payload ChatMessage message, SimpMessageHeaderAccessor accessor) {
+  public ChatMessage sendMessage(
+      @Payload MessageRequestDTO message, SimpMessageHeaderAccessor accessor) {
 
-    Long groupId = message.getGroupId();
+    Optional<Group> group = groupRepository.findById(message.groupId());
+    Optional<User> sender = userRepository.findByUsername(message.senderName());
 
-    Optional<Group> group = groupRepository.findById(groupId);
-    Optional<User> sender = userRepository.findByUsername(message.getSenderName());
-
-    if (sender.isPresent() && group.isPresent()) {
-      message.setSender(sender.get());
-      message.setGroup(group.get());
-    } else {
-      throw new UsernameNotFoundException("User not found");
+    if (!sender.isPresent() || !group.isPresent()) {
+      throw new UsernameNotFoundException("User or group not found");
     }
 
-    message.setTime(LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")));
+    var chatMessage =
+        ChatMessage.builder()
+            .content(message.content())
+            .sender(sender.get())
+            .group(group.get())
+            .time(LocalTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")))
+            .build();
 
-    ChatMessage savedMessage = messageRepository.save(message);
+    ChatMessage savedMessage = messageRepository.save(chatMessage);
 
     messageTemplate.convertAndSend(
         "/topic/public/" + savedMessage.getGroup().getId(), savedMessage);
@@ -64,13 +67,28 @@ public class ChatController {
   }
 
   @MessageMapping("/chat.addUser")
-  public ChatMessage addUser(@Payload ChatMessage message, SimpMessageHeaderAccessor accessor) {
+  public ChatMessage addUser(
+      @Payload MessageRequestDTO message, SimpMessageHeaderAccessor accessor) {
 
-    message.setTime(LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")));
-    accessor.getSessionAttributes().put("username", message.getSenderName());
+    Optional<Group> group = groupRepository.findById(message.groupId());
+    Optional<User> sender = userRepository.findByUsername(message.senderName());
 
-    messageTemplate.convertAndSend("/topic/public/" + message.getGroup().getId(), message);
+    if (!sender.isPresent() || !group.isPresent()) {
+      throw new UsernameNotFoundException("User or group not found");
+    }
 
-    return message;
+    var chatMessage =
+        ChatMessage.builder()
+            .content(message.content())
+            .sender(sender.get())
+            .group(group.get())
+            .time(LocalTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")))
+            .build();
+
+    accessor.getSessionAttributes().put("username", chatMessage.getSender().getUsername());
+
+    messageTemplate.convertAndSend("/topic/public/" + chatMessage.getGroup().getId(), chatMessage);
+
+    return chatMessage;
   }
 }

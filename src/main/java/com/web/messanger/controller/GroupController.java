@@ -1,10 +1,10 @@
 package com.web.messanger.controller;
 
-import com.web.messanger.model.ChatMessage;
 import com.web.messanger.model.Group;
 import com.web.messanger.model.UserPrincipal;
 import com.web.messanger.model.dtos.GroupDTO;
 import com.web.messanger.model.dtos.GroupResponseDTO;
+import com.web.messanger.model.dtos.MessageResponseDTO;
 import com.web.messanger.service.GroupService;
 import jakarta.validation.Valid;
 import java.util.Collection;
@@ -34,7 +34,7 @@ public class GroupController {
   }
 
   @GetMapping("/{groupId}")
-  public ResponseEntity<List<ChatMessage>> loadGroupChat(@PathVariable Long groupId) {
+  public ResponseEntity<List<MessageResponseDTO>> loadGroupChat(@PathVariable Long groupId) {
     return new ResponseEntity<>(groupService.loadGroupChat(groupId), HttpStatus.OK);
   }
 

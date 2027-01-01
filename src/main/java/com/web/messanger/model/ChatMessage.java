@@ -6,7 +6,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Transient;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -23,15 +22,19 @@ import org.hibernate.annotations.OnDeleteAction;
 @Entity
 public class ChatMessage {
 
+  /* public enum MessageType {
+    CHAT,
+    JOIN,
+    KICK,
+    LEAVE
+  }
+  */
+
   @Id
   @GeneratedValue(strategy = GenerationType.SEQUENCE)
   private Long id;
 
   private String content;
-
-  @Transient private String senderName;
-
-  @Transient private Long groupId;
 
   private String time;
   private String color;

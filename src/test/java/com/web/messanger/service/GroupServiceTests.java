@@ -14,6 +14,7 @@ import com.web.messanger.model.Group;
 import com.web.messanger.model.User;
 import com.web.messanger.model.dtos.GroupDTO;
 import com.web.messanger.model.dtos.GroupResponseDTO;
+import com.web.messanger.model.dtos.MessageResponseDTO;
 import com.web.messanger.repos.GroupRepository;
 import com.web.messanger.repos.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -113,11 +114,11 @@ public class GroupServiceTests {
 
     when(groupRepository.findById(validGroupId)).thenReturn(Optional.of(group));
 
-    List<ChatMessage> result = target.loadGroupChat(validGroupId);
+    List<MessageResponseDTO> result = target.loadGroupChat(validGroupId);
 
     assertEquals(2, result.size());
-    assertTrue(result.contains(message1));
-    assertTrue(result.contains(message2));
+    assertTrue(result.contains(groupMapper.toMessageResponseDTO(message1)));
+    assertTrue(result.contains(groupMapper.toMessageResponseDTO(message2)));
   }
 
   @Test
