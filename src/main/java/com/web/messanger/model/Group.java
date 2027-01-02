@@ -16,6 +16,8 @@ import java.util.List;
 import java.util.Set;
 import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -42,6 +44,7 @@ public class Group {
       name = "group_users",
       joinColumns = @JoinColumn(name = "group_id"),
       inverseJoinColumns = @JoinColumn(name = "user_id"))
+  @OnDelete(action = OnDeleteAction.CASCADE)
   private Set<User> users;
 
   public Long getId() {

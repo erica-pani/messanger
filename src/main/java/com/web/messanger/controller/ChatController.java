@@ -1,12 +1,15 @@
 package com.web.messanger.controller;
 
+import com.web.messanger.controller.mapper.GroupMapper;
 import com.web.messanger.model.ChatMessage;
 import com.web.messanger.model.Group;
 import com.web.messanger.model.User;
 import com.web.messanger.model.dtos.MessageRequestDTO;
+import com.web.messanger.model.dtos.MessageResponseDTO;
 import com.web.messanger.repos.GroupRepository;
 import com.web.messanger.repos.MessageRepository;
 import com.web.messanger.repos.UserRepository;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Optional;
@@ -28,19 +31,23 @@ public class ChatController {
 
   private final GroupRepository groupRepository;
 
+  private final GroupMapper groupMapper;
+
   public ChatController(
       UserRepository userRepository,
       SimpMessageSendingOperations messageTemplate,
       MessageRepository messageRepository,
-      GroupRepository groupRepository) {
+      GroupRepository groupRepository,
+      GroupMapper groupMapper) {
     this.userRepository = userRepository;
     this.messageTemplate = messageTemplate;
     this.messageRepository = messageRepository;
     this.groupRepository = groupRepository;
+    this.groupMapper = groupMapper;
   }
 
   @MessageMapping("/chat.sendMessage")
-  public ChatMessage sendMessage(
+  public MessageResponseDTO sendMessage(
       @Payload MessageRequestDTO message, SimpMessageHeaderAccessor accessor) {
 
     Optional<Group> group = groupRepository.findById(message.groupId());
@@ -55,7 +62,7 @@ public class ChatController {
             .content(message.content())
             .sender(sender.get())
             .group(group.get())
-            .time(LocalTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")))
+            .time(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")))
             .build();
 
     ChatMessage savedMessage = messageRepository.save(chatMessage);
@@ -63,11 +70,11 @@ public class ChatController {
     messageTemplate.convertAndSend(
         "/topic/public/" + savedMessage.getGroup().getId(), savedMessage);
 
-    return savedMessage;
+    return groupMapper.toMessageResponseDTO(savedMessage);
   }
 
   @MessageMapping("/chat.addUser")
-  public ChatMessage addUser(
+  public MessageResponseDTO addUser(
       @Payload MessageRequestDTO message, SimpMessageHeaderAccessor accessor) {
 
     Optional<Group> group = groupRepository.findById(message.groupId());
@@ -89,6 +96,6 @@ public class ChatController {
 
     messageTemplate.convertAndSend("/topic/public/" + chatMessage.getGroup().getId(), chatMessage);
 
-    return chatMessage;
+    return groupMapper.toMessageResponseDTO(chatMessage);
   }
 }
