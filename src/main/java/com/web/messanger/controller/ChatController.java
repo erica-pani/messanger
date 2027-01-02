@@ -67,10 +67,11 @@ public class ChatController {
 
     ChatMessage savedMessage = messageRepository.save(chatMessage);
 
-    messageTemplate.convertAndSend(
-        "/topic/public/" + savedMessage.getGroup().getId(), savedMessage);
+    MessageResponseDTO response = groupMapper.toMessageResponseDTO(savedMessage);
 
-    return groupMapper.toMessageResponseDTO(savedMessage);
+    messageTemplate.convertAndSend("/topic/public/" + response.groupId(), response);
+
+    return response;
   }
 
   @MessageMapping("/chat.addUser")
@@ -94,8 +95,10 @@ public class ChatController {
 
     accessor.getSessionAttributes().put("username", chatMessage.getSender().getUsername());
 
-    messageTemplate.convertAndSend("/topic/public/" + chatMessage.getGroup().getId(), chatMessage);
+    MessageResponseDTO response = groupMapper.toMessageResponseDTO(chatMessage);
 
-    return groupMapper.toMessageResponseDTO(chatMessage);
+    messageTemplate.convertAndSend("/topic/public/" + response.groupId(), response);
+
+    return response;
   }
 }
